@@ -1,66 +1,41 @@
-# JUSTIFICATION — which route, and why
-<!-- STUDENT: replace -->
-
-Replace this whole template with your own text. Delete the line above (the `STUDENT: replace`
-marker) once you have, and delete these instructions and the guiding questions too. Keep the headings
-that follow. Which dimension each section is graded against is in the README.
-
-Two rules for the whole document:
-
-- **Every number you quote must be one your own notebook printed** (it is also in your `results.json`).
-  Give the shop, the fee, the number of seeds and the number of days it comes from.
-- **Argue from the measurements and from the principles underneath them together.** A number with no
-  reason behind it, or a reason with no number, is half an argument.
-
-The guiding questions are prompts, not a form.
+# Justification
 
 ## 1. What was held identical
 
-(Dimension: Correct Application of the Candidate Strategies.)
+I scored every finished policy in the same continuing shop, starting with stock 5 and using a discount factor of 0.95. The exact scorer gives the expected discounted profit, so its result for a fixed policy is the same every time. I used the same 10 seeds for the sweep and Q-learning so the runs could be compared in pairs. Value iteration uses the table directly, so there is no random seed for that route.
 
-- Which parts of the three routes did you write, and which were supplied? Did your checks
-  (`check_bellman_backup`, `check_q_learning`) pass, and what do they test and not test?
-- What was the same for all three routes: the shop, γ, the scoring rule, the seeds? Where in the notebook can
-  a reader see it? Was anything *not* the same (for example the days each route used)? Say so.
+I filled in the value-iteration backup, the choice between a random legal action and the best legal action, and the Q-learning update. The shop, the sweep, the training loops and the scorer were supplied. Both built-in checks passed. They show that the functions give the expected answers on small examples. The full comparison shows how the resulting policies perform in this shop.
 
 ## 2. Why each route behaves as it does
 
-(Dimension: Grounding in Computational Principles.)
+The sweep tries stocking targets in the simulator. Once it chooses a target, it orders whenever stock is below that level. This was enough in the original shop, where the optimal policy also tops up to a single level. With a delivery fee, waiting to combine orders can help. Running more simulations can improve the choice of target, but it cannot give this policy a separate reorder point.
 
-- For each route, name the principle underneath it, and say how that principle explains something your
-  run showed. Connect them: what did the principle lead you to expect, and did the run confirm it?
-- For each route, say where it stops applying: a situation in which the principle no longer holds, or
-  the route can no longer be used, and what you would expect to see there.
+Value iteration uses the transition table to average the value of all possible next stock levels. It discounts that average, adds the expected profit from today's order and picks the best legal action. A discount below one reduces the effect of errors in future values each time the backup is repeated. This works well when the table is reliable. If real demand differs from the table, the best policy for the table may perform poorly in the shop.
+
+Q-learning uses the observed reward and the best legal next action to adjust one entry in its table. Random legal orders help it learn about actions it might otherwise skip. Some stock and order combinations may still be seen rarely, which can leave their estimates weak. The last day of an episode still has a next-stock value because the calendar reset only cuts off the sample.
 
 ## 3. What was measured
 
-(Dimension: Empirical Evidence for the Choice.)
+The main comparison used 33,000 simulation days per sweep run and 100,000 per Q-learning run. Value iteration used zero simulation days. The learner started with alpha 0.5, with a half-life of 50 visits per state and action, and used epsilon 0.2. I kept these settings and the seed list fixed when the fee changed. I use regret because it shows how far each policy falls below the best score for its own shop. Raw scores also fall when the shop itself becomes more expensive to run.
 
-- State your measurements under the conditions they were taken in: the scoring rule, the seeds, the
-  budgets, the fee, the step size and ε. Could someone reproduce them from your code?
-- Quote the numbers, with their spread across seeds. Why did you choose the fee you chose in Part 4?
-- Why is regret, not the score, what you compared? Why the same seeds for every route?
+At fee 0, the sweep chose target 4 in all 10 runs and matched value iteration at 8,460.2 tenge. Q-learning averaged 8,421.0, with a standard deviation of 41.5 and scores from 8,341.5 to 8,460.2. Its average regret was 39.2 tenge. Value iteration used 25,476 expected backups. A model backup uses a distribution of outcomes, while each Q update uses one observed day, so the counts describe different kinds of work.
+
+I chose a fee of 300 tenge because the scan showed a clear gap even for the best fixed target. At this fee, the sweep again chose target 4 in all 10 runs and scored 3,393.2. Value iteration scored 5,289.4 using 24,618 expected backups. It waits until stock is at most 1 and then orders up to 6. This saves some deliveries by grouping orders. Q-learning averaged 5,255.0, with a standard deviation of 51.1 and scores from 5,126.0 to 5,289.4. The sweep's regret was 1,896.2 and Q-learning's average regret was 34.4.
+
+At fee 300, each route that used the simulator got exactly 2,200 days per seed in the smallest matched run. Q-learning had mean regret of 475.6 and a worst observed regret of 1,121.1. The sweep had mean regret of 1,973.0 and a worst observed regret of 2,434.2. At 33,000 days each, the Q-learning mean fell to 89.8, and the sweep still had mean regret of 1,896.2. The 1,000-day row is useful for seeing the driver's minimum, but it is an uneven comparison because the sweep used 2,200 days in that row.
 
 ## 4. The choice, and what would reverse it
 
-(Dimension: Defence of the Selected Solution.)
+I would choose value iteration for a manager who has a reliable demand and reward table for this small shop. At fee 300 it saves 1,896.2 tenge in discounted regret compared with the sweep and 34.4 compared with the average Q-learning run at the main budgets. It needs no sampled days once the table is available. In a real shop, a day spent trying a poor order can mean lost sales or extra stock, and building and checking the table also takes work.
 
-- Which route do you recommend, and for **which shop manager**? Say what that manager knows (the
-  transition table, or only the days that have passed?) and what one day of experience costs them.
-- Against which specific alternatives did your choice win, and by how much? Weigh accuracy against cost.
-- What would change your recommendation: the budget in days, what is known about the shop, a delivery
-  fee, the time you have? State the conditions under which another route should be chosen.
+If the manager has a simulator but no reliable table, my choice depends on the delivery fee. At fee 0 I would use the sweep because it found the best target in every run and staff only need to remember a single number. At fee 300 I would use Q-learning if the simulator gives realistic experience. It beat the sweep on average even at the smallest equal budget and had lower worst observed regret there. If training would have to happen in the live shop, I would first check whether the manager can afford exploratory orders and get enough useful observations.
 
 ## 5. What this comparison cannot settle
 
-(Dimension: Limits and Sensitivity of the Conclusion.)
+At fee 300 the average Q-learning gap from value iteration was 34.4 tenge, which is smaller than its score spread of 51.1 measured by standard deviation. Some runs reached the optimum. With 10 seeds, the worst run in the table tells me what happened in this experiment, but it gives limited information about rare bad outcomes.
 
-- What do your numbers *not* show: how many seeds, how many shops, which settings of the learner you did
-  not vary? Which of your differences are smaller than the spread between seeds?
-- How uncertain is the ranking, and what would you run next to make it more reliable? Say how this
-  tempers the claim you made in section 4.
+The comparison used one demand model, one start stock and fixed learner settings. It did not measure stockouts during training or test whether the policy still works when demand changes. I would repeat the matched runs with fresh paired seeds and a different demand pattern before using the ranking to make a real ordering decision
 
 ## 6. AI-use declaration
 
-Half a page: which AI tools you used in this assignment and for what. If you used none, say so. The rules
-are on the course's AI use policy page in Canvas.
+I used Codex to write the calculation code and run the notebook. The notebook calculated the scores, regret, and how much the results varied across seeds. Codex helped me compare the results with and without the delivery fee

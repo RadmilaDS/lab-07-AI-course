@@ -1,0 +1,158 @@
+{
+  "gamma": 0.95,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "q_steps": 100000,
+  "sweep_episodes": 30,
+  "value_iteration_sweeps": "386 sweeps",
+  "lecture_shop": [
+    {
+      "route": "order-up-to sweep",
+      "runs": 10,
+      "score_mean": 8460.22099447514,
+      "score_sd": 0.0,
+      "score_min": 8460.22099447514,
+      "score_max": 8460.22099447514,
+      "regret_mean": 0.0,
+      "env_steps": 33000,
+      "backups": 0,
+      "seconds_per_run": 0.48281988999806347
+    },
+    {
+      "route": "value iteration",
+      "runs": 1,
+      "score_mean": 8460.22099447514,
+      "score_sd": 0.0,
+      "score_min": 8460.22099447514,
+      "score_max": 8460.22099447514,
+      "regret_mean": 0.0,
+      "env_steps": 0,
+      "backups": 25476,
+      "seconds_per_run": 0.012441399972885847
+    },
+    {
+      "route": "Q-learning",
+      "runs": 10,
+      "score_mean": 8421.016618295971,
+      "score_sd": 41.4919191779992,
+      "score_min": 8341.479981836073,
+      "score_max": 8460.22099447514,
+      "regret_mean": 39.20437617916832,
+      "env_steps": 100000,
+      "backups": 100000,
+      "seconds_per_run": 2.5823273000190965
+    }
+  ],
+  "fixed_cost": 300,
+  "fixed_cost_shop": [
+    {
+      "route": "order-up-to sweep",
+      "runs": 10,
+      "score_mean": 3393.204419889508,
+      "score_sd": 4.793457962430056e-13,
+      "score_min": 3393.2044198895073,
+      "score_max": 3393.2044198895073,
+      "regret_mean": 1896.2308407922496,
+      "env_steps": 33000,
+      "backups": 0,
+      "seconds_per_run": 0.4886326699866913
+    },
+    {
+      "route": "value iteration",
+      "runs": 1,
+      "score_mean": 5289.435260681757,
+      "score_sd": 0.0,
+      "score_min": 5289.435260681757,
+      "score_max": 5289.435260681757,
+      "regret_mean": 0.0,
+      "env_steps": 0,
+      "backups": 24618,
+      "seconds_per_run": 0.01740760006941855
+    },
+    {
+      "route": "Q-learning",
+      "runs": 10,
+      "score_mean": 5254.98843493142,
+      "score_sd": 51.083339506172386,
+      "score_min": 5125.971499594277,
+      "score_max": 5289.435260681757,
+      "regret_mean": 34.446825750337666,
+      "env_steps": 100000,
+      "backups": 100000,
+      "seconds_per_run": 2.623184820008464
+    }
+  ],
+  "budgets": [
+    {
+      "days": 1000,
+      "q_regret_mean": 749.384251433436,
+      "q_regret_sd": 438.8768568188543,
+      "q_regret_max": 1506.3843583873486,
+      "sweep_episodes": 2,
+      "sweep_days": 2200,
+      "sweep_regret_mean": 1973.0438257438705,
+      "sweep_regret_max": 2434.1562704189437
+    },
+    {
+      "days": 2200,
+      "q_regret_mean": 475.63356520322924,
+      "q_regret_sd": 313.7454808307476,
+      "q_regret_max": 1121.074645429314,
+      "sweep_episodes": 2,
+      "sweep_days": 2200,
+      "sweep_regret_mean": 1973.0438257438705,
+      "sweep_regret_max": 2434.1562704189437
+    },
+    {
+      "days": 3300,
+      "q_regret_mean": 326.63994985409056,
+      "q_regret_sd": 244.51290609207388,
+      "q_regret_max": 782.2960587013567,
+      "sweep_episodes": 3,
+      "sweep_days": 3300,
+      "sweep_regret_mean": 1919.251282781201,
+      "sweep_regret_max": 2126.43526068176
+    },
+    {
+      "days": 9900,
+      "q_regret_mean": 102.34786249948829,
+      "q_regret_sd": 65.70862166701774,
+      "q_regret_max": 201.40944440716885,
+      "sweep_episodes": 9,
+      "sweep_days": 9900,
+      "sweep_regret_mean": 1919.251282781201,
+      "sweep_regret_max": 2126.43526068176
+    },
+    {
+      "days": 33000,
+      "q_regret_mean": 89.79334699305582,
+      "q_regret_sd": 96.95875501478758,
+      "q_regret_max": 297.02971469230124,
+      "sweep_episodes": 30,
+      "sweep_days": 33000,
+      "sweep_regret_mean": 1896.23084079225,
+      "sweep_regret_max": 1896.23084079225
+    },
+    {
+      "days": 99000,
+      "q_regret_mean": 42.84103231473055,
+      "q_regret_sd": 65.58760961940688,
+      "q_regret_max": 163.46376108748063,
+      "sweep_episodes": 90,
+      "sweep_days": 99000,
+      "sweep_regret_mean": 1896.23084079225,
+      "sweep_regret_max": 1896.23084079225
+    }
+  ],
+  "q_learning_step_rule": "alpha / (1 + n / half_life), alpha = 0.5, half_life = 50, epsilon = 0.2"
+}
